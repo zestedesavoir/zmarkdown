@@ -51,6 +51,8 @@ module.exports = {
     inlineMathDouble: true
   },
 
+  mermaid: require('./mermaid'),
+
   ping: {
     pingUsername: (_username) => true,
     userURL: (username) => `/@${username}`

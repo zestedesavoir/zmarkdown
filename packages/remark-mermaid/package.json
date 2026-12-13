@@ -1,0 +1,37 @@
+{
+  "name": "remark-mermaid",
+  "version": "1.0.0",
+  "description": "Render mermaid code blocks to SVG files server-side and replace them with image nodes",
+  "repository": {
+    "url": "https://github.com/zestedesavoir/zmarkdown/tree/master/packages/remark-mermaid",
+    "type": "git"
+  },
+  "author": "Victor Felder <victor@draft.li> (https://draft.li)",
+  "contributors": [
+    "Sébastien (AmarOk) Blin <contact@enconn.fr>",
+    "François (artragis) Dambrine <perso@francoisdambrine.me>",
+    "Victor Felder <victor@draft.li> (https://draft.li)"
+  ],
+  "scripts": {
+    "pretest": "eslint .",
+    "build": "babel --root-mode upward --delete-dir-on-start --env-name production --out-dir dist src",
+    "test": "jest",
+    "coverage": "jest --coverage"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "LICENSE-MIT",
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "keywords": [
+    "remark",
+    "mermaid"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "mermaid": "^13.0.0-alpha.4",
+    "unist-util-visit": "^2.0.3"
+  }
+}

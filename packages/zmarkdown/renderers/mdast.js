@@ -21,6 +21,9 @@ const defaultTokenizerList = {
   imageToFigure: require('../plugins/remark-image-to-figure'),
   imagesDownload: require('remark-images-download/src'),
   kbd: require('remark-kbd/src'),
+  // server-side only (needs Node + mermaid): the client's zmdast.js has its own
+  // tokenizer list which deliberately omits it so webpack never bundles mermaid
+  mermaid: require('remark-mermaid/src'),
   math: require('remark-math'),
   numberedFootnotes: require('remark-numbered-footnotes/src'),
   ping: require('remark-ping/src'),
