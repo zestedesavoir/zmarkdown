@@ -4,6 +4,11 @@ import { parseGridTable, gridTableCellSource } from './table.js'
  * Create an extension for `micromark` to support grid tables when serializing
  * to HTML.
  *
+ * The `gridTable` enter token starts a buffer so the inner `gridTableLine`
+ * and `lineEnding` tokens are discarded; the `gridTable` exit token then reads
+ * the raw source of the whole table with `sliceSerialize` and renders it as a
+ * `<table>`.
+ *
  * Cells are rendered with their raw markdown source, HTML-escaped: inline
  * parsing of cell content is the responsibility of the mdast layer.
  *

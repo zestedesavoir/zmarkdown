@@ -1,5 +1,18 @@
 import syntax, { parseGridTable, gridTableCellSource, renderGridTable } from 'micromark-extension-grid-tables'
 
+// The micromark extension emits a single `gridTable` token spanning the whole
+// table (see micromark-extension-grid-tables). The inner `gridTableLine` and
+// `lineEnding` tokens are ignored here.
+//
+// fromMarkdown turns the `gridTable` token into a `gridTable` mdast node (with
+// `data.hName: 'table'` and the token's position) and stashes the raw source of
+// the table (recovered with `sliceSerialize`) on a WeakMap. The transformer
+// returned by the plugin then builds the children of the node — `tableHeader`
+// parts (`thead`/`tbody`), `tableRow` rows (`tr`) and `tableCell` cells
+// (`th`/`td` with `colSpan`/`rowSpan` hProperties) — from that raw source, and
+// parses each cell's content as markdown blocks. toMarkdown serializes a
+// `gridTable` node back to grid table source with `renderGridTable`.
+
 function fromMarkdown (rawTables) {
   return {
     enter: {

@@ -18,6 +18,35 @@ separation line, contains at least one row, and ends with a separation line:
 The first row can be a header when the table is closed by a header line
 (`+===+===+`).
 
+## Tokens
+
+The extension emits the following token stream for a grid table:
+
+* `gridTable` (enter/exit): spans the whole table, from the first `+` of the
+  opening separation line to the end of the last line of the table (the final
+  line ending is not included). The raw source of the table can be recovered
+  with `sliceSerialize` on this token.
+* `gridTableLine` (enter/exit): one per table line, wrapping the consumed
+  characters of that line (without its line ending).
+* `lineEnding` (enter/exit): the standard micromark line ending token, for
+  each line ending consumed inside the table.
+
+Example, for `+---+\n| A |\n+---+\n`:
+
+```js
+enter gridTable
+  enter gridTableLine … exit gridTableLine   // "+---+"
+  enter lineEnding … exit lineEnding
+  enter gridTableLine … exit gridTableLine   // "| A |"
+  enter lineEnding … exit lineEnding
+  enter gridTableLine … exit gridTableLine   // "+---+"
+exit gridTable
+```
+
+When used through `remark-parse`, the `gridTable` token is turned into a
+`gridTable` mdast node (see `remark-grid-tables`); the `gridTableLine` and
+`lineEnding` tokens carry no mdast meaning and are ignored.
+
 ## Usage
 
 ```js

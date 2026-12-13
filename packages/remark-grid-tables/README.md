@@ -60,6 +60,14 @@ interface TableCell <: Parent {
 }
 ```
 
+`tableCell` children are the cell content parsed as regular markdown blocks
+(paragraphs, code blocks, …, including nested grid tables). The `gridTable`
+node itself carries the position of the table in the source.
+
+The mdast is built from the `gridTable` micromark token emitted by
+[`micromark-extension-grid-tables`](https://github.com/zestedesavoir/zmarkdown/tree/master/packages/micromark-extension-grid-tables),
+whose readme documents the emitted token stream.
+
 ## Syntax
 
 For example:

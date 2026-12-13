@@ -27,6 +27,17 @@ function isTotalMainLine (line) {
  * ends at the last separation line of the run, with at least three lines in
  * between (so at least one row).
  *
+ * Emitted tokens:
+ *
+ * * `gridTable` (enter/exit): spans the whole table, from the first `+` of the
+ *   opening separation line to the end of the last table line (the final line
+ *   ending is not included). The raw source of the table can be recovered with
+ *   `sliceSerialize` on this token.
+ * * `gridTableLine` (enter/exit): one per table line, wrapping the consumed
+ *   characters of that line (without its line ending).
+ * * `lineEnding` (enter/exit): the standard line ending token, for each line
+ *   ending consumed inside the table.
+ *
  * @returns {object}
  *   Extension for `micromark` that can be passed in `extensions`, to
  *   enable grid tables syntax.
