@@ -1,14 +1,17 @@
 /* eslint-disable max-len */
 import {readFileSync as file} from 'fs'
 import {join} from 'path'
-import unified from 'unified'
+import {fileURLToPath} from 'url'
+import {unified} from 'unified'
 import dedent from 'dedent'
 import reParse from 'remark-parse'
 import stringify from 'rehype-stringify'
 import remark2rehype from 'remark-rehype'
 import stringifyRemark from 'remark-stringify'
 
-import plugin from '../src/'
+import plugin from '../lib/index'
+
+const here = fileURLToPath(new URL('.', import.meta.url))
 
 const render = text => unified()
   .use(reParse)
@@ -24,17 +27,17 @@ const compiler = text => unified()
   .processSync(text)
 
 test('grid-table', () => {
-  const {contents} = render(file(join(__dirname, 'grid-tables.md')))
-  expect(contents).toMatchSnapshot()
+  const {value} = render(file(join(here, 'grid-tables.md')))
+  expect(value).toMatchSnapshot()
 })
 
 test('grid-table double', () => {
-  const {contents} = render(file(join(__dirname, 'grid-tables.double.md')))
-  expect(contents).toMatchSnapshot()
+  const {value} = render(file(join(here, 'grid-tables.double.md')))
+  expect(value).toMatchSnapshot()
 })
 
 test('regression: grid table in fenced code block', () => {
-  const {contents} = render(`
+  const {value} = render(`
 \`\`\`
 +---+---+---+
 | A | B | C |
@@ -46,11 +49,11 @@ test('regression: grid table in fenced code block', () => {
 \`\`\`
 `)
 
-  expect(contents).toMatchSnapshot()
+  expect(value).toMatchSnapshot()
 })
 
 test('regression: grid table in non-fenced code block', () => {
-  const {contents} = render(`
+  const {value} = render(`
     +---+---+---+
     | A | B | C |
     +===+===+===+
@@ -60,22 +63,22 @@ test('regression: grid table in non-fenced code block', () => {
     +---+---+---+
 `)
 
-  expect(contents).toMatchSnapshot()
+  expect(value).toMatchSnapshot()
 })
 
 test('regression: should not crash with two spaces on the next line', () => {
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +----+----+
     + :) | :) +
     +----+----+
     ··
     `.replace(/·/g, ' '))
 
-  expect(contents).toMatchSnapshot()
+  expect(value).toMatchSnapshot()
 })
 
 test('regression: should be parsed with two spaces on last line', () => {
-  const {contents: base} = render(dedent`
+  const {value: base} = render(dedent`
     +----+----+
     + :) | :) +
     +----+----+
@@ -83,7 +86,7 @@ test('regression: should be parsed with two spaces on last line', () => {
     hello
     `)
 
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +----+----+
     + :) | :) +
     +----+----+··
@@ -91,11 +94,11 @@ test('regression: should be parsed with two spaces on last line', () => {
     hello
     `.replace(/·/g, ' '))
 
-  expect(contents).toBe(base)
+  expect(value).toBe(base)
 })
 
 test('regression: should not crash with leading space', () => {
-  const {contents: base} = render(dedent`
+  const {value: base} = render(dedent`
     a
     +---+
     | b |
@@ -104,7 +107,7 @@ test('regression: should not crash with leading space', () => {
     hello
     `)
 
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     a·
     +---+
     | b |
@@ -113,11 +116,11 @@ test('regression: should not crash with leading space', () => {
     hello
     `.replace(/·/g, ' '))
 
-  expect(contents).toBe(base)
+  expect(value).toBe(base)
 })
 
 test('regression: should not crash when followed by "sth<space>"', () => {
-  const {contents: base} = render(dedent`
+  const {value: base} = render(dedent`
     +---+
     | A |
     +===+
@@ -127,7 +130,7 @@ test('regression: should not crash when followed by "sth<space>"', () => {
     bug
     `)
 
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +---+
     | A |
     +===+
@@ -137,11 +140,11 @@ test('regression: should not crash when followed by "sth<space>"', () => {
     bug
     `.replace(/·/g, ' '))
 
-  expect(contents).toBe(base)
+  expect(value).toBe(base)
 })
 
 test('regression: should ignore spaces at the right of the table', () => {
-  const {contents: base} = render(dedent`
+  const {value: base} = render(dedent`
     +---+
     | A |
     +===+
@@ -150,7 +153,7 @@ test('regression: should ignore spaces at the right of the table', () => {
 
     `)
 
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +---+
     | A |
     +===+···
@@ -159,35 +162,35 @@ test('regression: should ignore spaces at the right of the table', () => {
 
     `.replace(/·/g, ' '))
 
-  expect(contents).toBe(base)
+  expect(value).toBe(base)
 })
 
 test('regression: handles east asian ambiguous width', () => {
-  const {contents: base} = render(dedent`
+  const {value: base} = render(dedent`
     +---+
     | ï |
     +---+
   `)
 
-  const {contents: test1} = render(dedent`
+  const {value: test1} = render(dedent`
     +---+
     | é |
     +---+
   `)
 
-  const {contents: test2} = render(dedent`
+  const {value: test2} = render(dedent`
     +---+
     | Ê |
     +---+
   `)
 
-  const {contents: test3} = render(dedent`
+  const {value: test3} = render(dedent`
     +---+
     | ﬂ |
     +---+
   `)
 
-  const {contents: test4} = render(dedent`
+  const {value: test4} = render(dedent`
     +---+
     | ¯ |
     +---+
@@ -200,7 +203,7 @@ test('regression: handles east asian ambiguous width', () => {
 })
 
 test('distinguish between tables of the same width', () => {
-  const {contents: test1} = render(dedent`
+  const {value: test1} = render(dedent`
     +---+---+---+
     | 1 | 2 | 3 |
     +---+---+---+
@@ -210,7 +213,7 @@ test('distinguish between tables of the same width', () => {
     +-------+---+
   `)
 
-  const {contents: test2} = render(dedent`
+  const {value: test2} = render(dedent`
     +---+---+---+
     | 1 | 2 | 3 |
     +---+---+---+
@@ -224,7 +227,7 @@ test('distinguish between tables of the same width', () => {
 })
 
 test('indentation in code blocks - simple example', () => {
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +----------------+---------+
     | Code           | Block   |
     +----------------+---------+
@@ -235,11 +238,11 @@ test('indentation in code blocks - simple example', () => {
     +----------------+---------+
   `)
 
-  expect(contents).toMatchSnapshot()
+  expect(value).toMatchSnapshot()
 })
 
 test('indentation in code blocks - negative indent', () => {
-  const {contents} = render(dedent`
+  const {value} = render(dedent`
     +-----------------+---------+
     | Code            | Block   |
     +-----------------+---------+
@@ -250,21 +253,21 @@ test('indentation in code blocks - negative indent', () => {
     +-----------------+---------+
   `)
 
-  expect(contents).toMatchSnapshot()
+  expect(value).toMatchSnapshot()
 })
 
 test('handles Cyrillic script', () => {
-  const {contents: test1} = render(dedent`
+  const {value: test1} = render(dedent`
     +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
     | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z | z |
-    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
     | А | Б | В | Г | Д | Е | Ё | Ж | З | И | Й | К | Л | М | Н | О | П | Р | С | Т | У | Ф | Х | Ц | Ч | Ш | Щ | Ъ | Ы | Ь | Э | Ю | Я |
-    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
     | а | б | в | г | д | е | ё | ж | з | и | й | к | л | м | н | о | п | р | с | т | у | ф | х | ц | ч | ш | щ | ъ | ы | ь | э | ю | я |
-    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+    +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
   `)
 
-  const {contents: test2} = render(dedent`
+  const {value: test2} = render(dedent`
     +-----+
     | abc |
     +-----+
@@ -272,13 +275,13 @@ test('handles Cyrillic script', () => {
     +-----+
   `)
 
-  const {contents: test3} = render(dedent`
+  const {value: test3} = render(dedent`
     +---+
     | Ӂ |
     +---+
   `)
 
-  const {contents: test4} = render(dedent`
+  const {value: test4} = render(dedent`
     +---+---+
     | z | z |
     +---+---+
@@ -295,8 +298,8 @@ test('handles Cyrillic script', () => {
 })
 
 test('stringify', () => {
-  const fileExample = file(join(__dirname, 'grid-tables.md'))
-  const {contents} = render(fileExample)
-  const contents2 = render(compiler(fileExample)).contents
-  expect(contents).toBe(contents2)
+  const fileExample = file(join(here, 'grid-tables.md'))
+  const {value} = render(fileExample)
+  const {value: value2} = render(compiler(fileExample).value)
+  expect(value).toBe(value2)
 })

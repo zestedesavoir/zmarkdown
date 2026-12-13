@@ -1,6 +1,8 @@
 {
   "name": "remark-grid-tables",
   "version": "2.2.2",
+  "description": "Parses custom Markdown syntax to handle grid tables",
+  "type": "module",
   "repository": {
     "url": "https://github.com/zestedesavoir/zmarkdown/tree/master/packages/remark-grid-tables",
     "type": "git"
@@ -13,25 +15,30 @@
   ],
   "scripts": {
     "pretest": "eslint .",
-    "build": "babel --root-mode upward --delete-dir-on-start --env-name production --out-dir dist src",
-    "test": "jest",
-    "coverage": "jest --coverage"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
-  "main": "dist/index.js",
+  "main": "lib/index.js",
+  "module": "lib/index.js",
   "files": [
     "LICENSE-MIT",
-    "dist",
-    "src",
+    "lib",
     "README.md"
   ],
   "keywords": [
-    "remark"
+    "remark",
+    "grid",
+    "table"
   ],
   "license": "MIT",
   "dependencies": {
-    "grapheme-splitter": "^1.0.4",
-    "lodash.trimend": "^4.5.1",
-    "string-width": "^4.2.0",
-    "unist-util-visit": "^2.0.3"
+    "micromark-extension-grid-tables": "file:../micromark-extension-grid-tables"
+  },
+  "devDependencies": {
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "remark-rehype": "^11.1.0",
+    "rehype-stringify": "^10.0.0",
+    "unified": "^11.0.4"
   }
 }

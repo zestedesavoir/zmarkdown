@@ -155,12 +155,12 @@ npm install remark-grid-tables
 Dependencies:
 
 ```javascript
-const unified = require('unified')
-const remarkParse = require('remark-parse')
-const stringify = require('rehype-stringify')
-const remark2rehype = require('remark-rehype')
+import {unified} from 'unified'
+import remarkParse from 'remark-parse'
+import stringify from 'rehype-stringify'
+import remark2rehype from 'remark-rehype'
 
-const remarkGridTables = require('remark-grid-tables')
+import remarkGridTables from 'remark-grid-tables'
 ```
 
 Usage:
