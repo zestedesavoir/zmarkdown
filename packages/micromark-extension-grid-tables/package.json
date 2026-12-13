@@ -1,0 +1,49 @@
+{
+  "name": "micromark-extension-grid-tables",
+  "version": "0.0.0",
+  "description": "Add Markdown syntax to handle grid tables",
+  "type": "module",
+  "keywords": [
+    "micromark",
+    "grid",
+    "table",
+    "plugin",
+    "extension"
+  ],
+  "author": "Sébastien (AmarOk) Blin <contact@enconn.fr>",
+  "contributors": [
+    "François (artragis) Dambrine <perso@francoisdambrine.me>"
+  ],
+  "homepage": "https://github.com/zestedesavoir/zmarkdown/tree/master/packages/micromark-extension-grid-tables",
+  "license": "MIT",
+  "main": "lib/index.js",
+  "module": "lib/index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "__tests__"
+  },
+  "files": [
+    "lib"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zestedesavoir/zmarkdown.git#master"
+  },
+  "scripts": {
+    "pretest": "eslint .",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
+  },
+  "bugs": {
+    "url": "https://github.com/zestedesavoir/zmarkdown/issues"
+  },
+  "dependencies": {
+    "grapheme-splitter": "^1.0.4",
+    "micromark-util-character": "^2.1.0",
+    "micromark-util-symbol": "^2.0.0",
+    "string-width": "^4.2.0"
+  },
+  "devDependencies": {
+    "micromark": "^4.0.0"
+  }
+}

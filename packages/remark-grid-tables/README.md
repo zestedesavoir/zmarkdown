@@ -60,6 +60,14 @@ interface TableCell <: Parent {
 }
 ```
 
+`tableCell` children are the cell content parsed as regular markdown blocks
+(paragraphs, code blocks, …, including nested grid tables). The `gridTable`
+node itself carries the position of the table in the source.
+
+The mdast is built from the `gridTable` micromark token emitted by
+[`micromark-extension-grid-tables`](https://github.com/zestedesavoir/zmarkdown/tree/master/packages/micromark-extension-grid-tables),
+whose readme documents the emitted token stream.
+
 ## Syntax
 
 For example:
@@ -155,12 +163,12 @@ npm install remark-grid-tables
 Dependencies:
 
 ```javascript
-const unified = require('unified')
-const remarkParse = require('remark-parse')
-const stringify = require('rehype-stringify')
-const remark2rehype = require('remark-rehype')
+import {unified} from 'unified'
+import remarkParse from 'remark-parse'
+import stringify from 'rehype-stringify'
+import remark2rehype from 'remark-rehype'
 
-const remarkGridTables = require('remark-grid-tables')
+import remarkGridTables from 'remark-grid-tables'
 ```
 
 Usage:

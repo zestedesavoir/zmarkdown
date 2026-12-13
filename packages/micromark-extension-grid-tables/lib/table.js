@@ -1,15 +1,11 @@
-const trimEnd = require('lodash.trimend')
-const visit = require('unist-util-visit')
-const stringWidth = require('string-width')
-const splitter = new (require('grapheme-splitter'))()
+import stringWidth from 'string-width'
+import GraphemeSplitter from 'grapheme-splitter'
 
-const mainLineRegex = /((\+)|(\|)).+((\|)|(\+))/
-const totalMainLineRegex = /^((\+)|(\|)).+((\|)|(\+))$/
+const splitter = new GraphemeSplitter()
+
 const headerLineRegex = /^\+=[=+]+=\+$/
 const partLineRegex = /\+-[-+]+-\+/
 const separationLineRegex = /^\+-[-+]+-\+$/
-
-module.exports = plugin
 
 // A small class helping table generation
 class Table {
@@ -162,20 +158,6 @@ class TableCell {
   }
 }
 
-function merge (beforeTable, gridTable, afterTable) {
-  // get the eaten text
-  let total = beforeTable.join('\n')
-  if (total.length) {
-    total += '\n'
-  }
-  total += gridTable.join('\n')
-  if (afterTable.join('\n').length) {
-    total += '\n'
-  }
-  total += afterTable.join('\n')
-  return total
-}
-
 function isSeparationLine (line) {
   return separationLineRegex.exec(line)
 }
@@ -273,79 +255,15 @@ function substringLine (line, start, end) {
   return str
 }
 
-function extractTable (value, eat, tokenizer) {
-  // Extract lines before the grid table
-  const markdownLines = value
-    .split('\n')
-
-  let i = 0
-  const before = []
-  for (; i < markdownLines.length; i++) {
-    const line = markdownLines[i]
-    if (isSeparationLine(line)) break
-    if (stringWidth(line) === 0) break
-    before.push(line)
-  }
-
-  const possibleGridTable = markdownLines
-    .map(line => trimEnd(line))
-
-  // Extract table
-  if (!possibleGridTable[i + 1]) return [null, null, null, null]
-
-  const gridTable = []
-  const realGridTable = []
-  let hasHeader = false
-  for (; i < possibleGridTable.length; i++) {
-    const line = possibleGridTable[i]
-    const realLine = markdownLines[i]
-    // line is in table
-    if (totalMainLineRegex.exec(line)) {
-      const isHeaderLine = headerLineRegex.exec(line)
-      if (isHeaderLine && !hasHeader) hasHeader = true
-      // A table can't have 2 headers
-      else if (isHeaderLine && hasHeader) {
-        break
-      }
-      realGridTable.push(realLine)
-      gridTable.push(line)
-    } else {
-      // this line is not in the grid table.
-      break
-    }
-  }
-
-  // if the last line is not a plain line
-  if (!separationLineRegex.exec(gridTable[gridTable.length - 1])) {
-    // Remove lines not in the table
-    for (let j = gridTable.length - 1; j >= 0; j--) {
-      const isSeparation = separationLineRegex.exec(gridTable[j])
-      if (isSeparation) break
-      gridTable.pop()
-      i -= 1
-    }
-  }
-
-  // Extract lines after table
-  const after = []
-  for (; i < possibleGridTable.length; i++) {
-    const line = possibleGridTable[i]
-    if (stringWidth(line) === 0) break
-    after.push(markdownLines[i])
-  }
-
-  return [before, gridTable, realGridTable, after, hasHeader]
-}
-
 function extractTableContent (lines, linesInfos, hasHeader) {
   const table = new Table(linesInfos)
 
   for (let l = 0; l < lines.length; l++) {
     const line = lines[l]
     // Get if the line separate the head of the table from the body
-    const matchHeader = hasHeader & isHeaderLine(line) !== null
+    const matchHeader = hasHeader && isHeaderLine(line) !== null
     // Get if the line close some cells
-    const isEndLine = matchHeader | isPartLine(line) !== null
+    const isEndLine = matchHeader || isPartLine(line) !== null
 
     if (isEndLine) {
       // It is a header, a plain line or a line with plain line part.
@@ -418,166 +336,40 @@ function processCellLines (lines) {
   return trimmedLines
 }
 
-function generateTable (tableContent, now, tokenizer) {
-  // Generate the gridTable node to insert in the AST
-  const tableElt = {
-    type: 'gridTable',
-    children: [],
-    data: {
-      hName: 'table'
-    }
-  }
+/**
+ * Parse the raw source of a grid table (as captured by the micromark
+ * extension) into a `Table` structure of parts, rows and cells.
+ *
+ * @param {string} raw
+ *   Raw source of the grid table, one line per table line.
+ * @returns {Table}
+ *   Parsed table.
+ */
+export function parseGridTable (raw) {
+  const lines = raw.split('\n').map((line) => line.trimEnd())
 
-  const hasHeader = tableContent._parts.length > 1
-
-  for (let p = 0; p < tableContent._parts.length; p++) {
-    const part = tableContent._parts[p]
-    const partElt = {
-      type: 'tableHeader',
-      children: [],
-      data: {
-        hName: (hasHeader && p === 0) ? 'thead' : 'tbody'
-      }
-    }
-    for (let r = 0; r < part._rows.length; r++) {
-      const row = part._rows[r]
-      const rowElt = {
-        type: 'tableRow',
-        children: [],
-        data: {
-          hName: 'tr'
-        }
-      }
-      for (let c = 0; c < row._cells.length; c++) {
-        const cell = row._cells[c]
-        const trimmedLines = processCellLines(cell._lines)
-
-        const tokenizedContent = tokenizer.tokenizeBlock(
-          trimmedLines.join('\n'),
-          now
-        )
-        const cellElt = {
-          type: 'tableCell',
-          children: tokenizedContent,
-          data: {
-            hName: (hasHeader && p === 0) ? 'th' : 'td',
-            hProperties: {
-              colSpan: cell._colSpan,
-              rowSpan: cell._rowSpan
-            }
-          }
-        }
-
-        const endLine = r + cell._rowSpan
-        if (cell._rowSpan > 1 && endLine - 1 < part._rows.length) {
-          for (let rs = 1; rs < cell._rowSpan; rs++) {
-            for (let cc = 0; cc < part._rows[r + rs]._cells.length; cc++) {
-              const other = part._rows[r + rs]._cells[cc]
-              if (cell._startPosition === other._startPosition &&
-              cell._endPosition === other._endPosition &&
-              cell._colSpan === other._colSpan &&
-              cell._rowSpan === other._rowSpan &&
-              cell._lines === other._lines) {
-                part._rows[r + rs]._cells.splice(cc, 1)
-              }
-            }
-          }
-        }
-
-        rowElt.children.push(cellElt)
-      }
-      partElt.children.push(rowElt)
-    }
-    tableElt.children.push(partElt)
-  }
-
-  return tableElt
-}
-
-function gridTableTokenizer (eat, value, silent) {
-  let index = 0
-  const length = value.length
-  let character
-  while (index < length) {
-    character = value.charAt(index)
-
-    if (character !== ' ' && character !== '\t') {
+  let hasHeader = false
+  for (let l = 0; l < lines.length; l++) {
+    if (isHeaderLine(lines[l])) {
+      hasHeader = true
       break
     }
-
-    index++
   }
 
-  if (value.charAt(index) !== '+') {
-    return
-  }
-  if (value.charAt(index + 1) !== '-') {
-    return
-  }
-
-  const keep = mainLineRegex.test(value)
-  if (!keep) return
-
-  const [before, gridTable, realGridTable, after, hasHeader] = extractTable(value, eat, this)
-  if (!gridTable || gridTable.length < 3) return
-
-  const now = eat.now()
-  const linesInfos = computeColumnStartingPositions(gridTable)
-  const tableContent = extractTableContent(gridTable, linesInfos, hasHeader)
-  const tableElt = generateTable(tableContent, now, this)
-  const merged = merge(before, realGridTable, after)
-
-  // Because we can't add multiples blocs in one eat, I use a temp block
-  const wrapperBlock = {
-    type: 'element',
-    tagName: 'WrapperBlock',
-    children: []
-  }
-
-  if (before.length) {
-    const tokensBefore = this.tokenizeBlock(before.join('\n'), now)[0]
-    wrapperBlock.children.push(tokensBefore)
-  }
-
-  wrapperBlock.children.push(tableElt)
-
-  if (after.length) {
-    const tokensAfter = this.tokenizeBlock(after.join('\n'), now)
-    if (tokensAfter.length) {
-      wrapperBlock.children.push(tokensAfter[0])
-    }
-  }
-
-  return eat(merged)(wrapperBlock)
+  const linesInfos = computeColumnStartingPositions(lines)
+  return extractTableContent(lines, linesInfos, hasHeader)
 }
 
-function deleteWrapperBlock () {
-  function one (node, index, parent) {
-    if (!node.children) return
-
-    const newChildren = []
-    let replace = false
-    for (let c = 0; c < node.children.length; c++) {
-      const child = node.children[c]
-      if (child.tagName === 'WrapperBlock' && child.type === 'element') {
-        replace = true
-        for (let cc = 0; cc < child.children.length; cc++) {
-          newChildren.push(child.children[cc])
-        }
-      } else {
-        newChildren.push(child)
-      }
-    }
-    if (replace) {
-      node.children = newChildren
-    }
-  }
-  return one
-}
-
-function transformer (tree) {
-  // Remove the temporary block in which we previously wrapped the table parts
-  visit(tree, deleteWrapperBlock())
+/**
+ * Get the markdown source of a parsed cell.
+ *
+ * @param {TableCell} cell
+ *   Cell from `parseGridTable`.
+ * @returns {string}
+ *   Markdown source of the cell content.
+ */
+export function gridTableCellSource (cell) {
+  return processCellLines(cell._lines).join('\n')
 }
 
 function createGrid (nbRows, nbCols) {
@@ -617,7 +409,7 @@ function setHeight (grid, i, j, values) {
   }
 }
 
-function extractAST (gridNode, grid) {
+function extractAST (gridNode, grid, cellSource) {
   let i = 0
   /* Fill the grid with value, height and width from the ast */
   gridNode.children.forEach(th => {
@@ -626,7 +418,7 @@ function extractAST (gridNode, grid) {
         let X = 0 // x taking colSpan and rowSpan into account
 
         while (grid[i][j + X].evaluated) X++
-        grid[i][j + X].value = this.all(cell).join('\n\n').split('\n')
+        grid[i][j + X].value = cellSource(cell).split('\n')
 
         setHeight(grid, i, j + X, grid[i][j + X].value)
         setWidth(grid, i, j + X, cell.data.hProperties.colSpan)
@@ -683,6 +475,7 @@ function setSize (grid) {
     grid.forEach(row => { row[j].width = maxWidth })
   })
 }
+
 function generateBorders (grid, nbRows, nbCols, gridString) {
   /** **** Create the borders *******/
 
@@ -774,7 +567,18 @@ function writeText (grid, gridString) {
   })
 }
 
-function stringifyGridTables (gridNode) {
+/**
+ * Render a `gridTable` mdast node back to grid table source.
+ *
+ * @param {object} gridNode
+ *   mdast `gridTable` node (children are `tableHeader` parts, made of
+ *   `tableRow` rows of `tableCell` cells).
+ * @param {(cell: object) => string} cellSource
+ *   Function returning the markdown source of a cell's children.
+ * @returns {string}
+ *   Grid table source.
+ */
+export function renderGridTable (gridNode, cellSource) {
   const gridString = []
 
   const nbRows = gridNode.children.map(th => th.children.length).reduce((a, b) => a + b)
@@ -791,7 +595,7 @@ function stringifyGridTables (gridNode) {
    * Finaly we fill it up.
    */
 
-  extractAST.bind(this)(gridNode, grid)
+  extractAST(gridNode, grid, cellSource)
 
   setSize(grid)
 
@@ -800,26 +604,4 @@ function stringifyGridTables (gridNode) {
   writeText(grid, gridString)
 
   return gridString.join('\n')
-}
-
-function plugin () {
-  const Parser = this.Parser
-
-  // Inject blockTokenizer
-  const blockTokenizers = Parser.prototype.blockTokenizers
-  const blockMethods = Parser.prototype.blockMethods
-  blockTokenizers.gridTable = gridTableTokenizer
-  blockMethods.splice(blockMethods.indexOf('fencedCode') + 1, 0, 'gridTable')
-
-  const Compiler = this.Compiler
-
-  // Stringify
-  if (Compiler) {
-    const visitors = Compiler.prototype.visitors
-    if (!visitors) return
-
-    visitors.gridTable = stringifyGridTables
-  }
-
-  return transformer
 }
