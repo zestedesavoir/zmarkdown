@@ -50,6 +50,17 @@ module.exports = opts => {
     }
   }
 
+  // Enable server-side rendering of mermaid diagrams to SVG files (used by the
+  // latex and epub processors); HTML rendering ignores mermaid blocks by default
+  if (typeof opts.mermaid_output_dir === 'string') {
+    mdastConfig.mermaid.disabled = false
+    mdastConfig.mermaid.outputDir = opts.mermaid_output_dir
+  }
+
+  if (opts.mermaid === false) {
+    mdastConfig.mermaid.disabled = true
+  }
+
   // Allow using a custom element for iframes, initially for GDPR compliance
   if (opts.hide_iframes) {
     for (const providerName in mdastConfig.iframes) {

@@ -121,6 +121,7 @@ POST http://localhost:27272/epub
 | - | - | - |
 | `opts.images_download_dir` | bool | [see `/latex`][ref-latex] |
 | `opts.local_url_to_local_path` | string | [see `/latex`][ref-latex] |
+| `opts.mermaid_output_dir` | string | [see `/latex`][ref-latex] — renders mermaid diagrams to SVG files so they can be embedded in the EPUB. |
 
 ### Response `metadata` values
 
@@ -214,6 +215,8 @@ POST http://localhost:27272/latex
 | `opts.images_download_timeout` | number | Default: `5000` ms. HTTP request timeout for each image, in milliseconds. |
 | `opts.local_url_to_local_path` | - | [see below](#optslocal_url_to_local_path) this table. |
 | `opts.disable_jsfiddle` | bool | [see `/html`][ref-html] |
+| `opts.mermaid_output_dir` | string | Renders ```` ```mermaid ```` code blocks to SVG files (server-side, with mermaid v13) in this directory and replaces them with images pointing at the generated files. Without it, mermaid blocks are kept as regular code blocks. |
+| `opts.mermaid` | bool | Set to `false` to force-disable mermaid rendering even if `opts.mermaid_output_dir` is set. |
 
 ### opts.local_url_to_local_path
 
@@ -263,6 +266,7 @@ These values are **required**.
 | `opts.images_download_default` | string | [see `/latex`][ref-latex] |
 | `opts.local_url_to_local_path` | string | [see `/latex`][ref-latex] |
 | `opts.disable_jsfiddle` | bool | [see `/html`][ref-html] |
+| `opts.mermaid_output_dir` | string | [see `/latex`][ref-latex] |
 
 ### Response `metadata` values
 

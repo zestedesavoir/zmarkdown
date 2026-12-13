@@ -79,6 +79,7 @@
     "remark-images-download": "file:../remark-images-download",
     "remark-kbd": "file:../remark-kbd",
     "remark-math": "^3.0.1",
+    "remark-mermaid": "file:../remark-mermaid",
     "remark-numbered-footnotes": "file:../remark-numbered-footnotes",
     "remark-parse": "^8.0.3",
     "remark-ping": "file:../remark-ping",
